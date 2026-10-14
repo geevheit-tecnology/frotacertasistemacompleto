@@ -118,6 +118,16 @@ class WorkOrderController extends Controller
         return response()->json($order->refresh()->load(['vehicle', 'supplier', 'parts.inventoryPart']));
     }
 
+    public function destroy(Request $request, Auditor $auditor, string $workOrder): JsonResponse
+    {
+        $model = $this->findScoped($request, $workOrder);
+        $before = $model->toArray();
+        $model->delete();
+        $auditor->recordDeleted($request, $model, $before, 'api.v1.work-orders.destroy');
+
+        return response()->json(status: 204);
+    }
+
     private function findScoped(Request $request, string $id): WorkOrder
     {
         return WorkOrder::query()->tenant($request->user()->company_id, $request->user()->branch_id)->whereKey($id)->firstOrFail();

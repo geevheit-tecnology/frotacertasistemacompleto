@@ -35,6 +35,27 @@ class TireController extends Controller
         return response()->json($this->findScoped($request, $tire));
     }
 
+    public function update(Request $request, Auditor $auditor, string $tire): JsonResponse
+    {
+        $model = $this->findScoped($request, $tire);
+        $before = $model->toArray();
+        $data = $this->validatedData($request, true);
+        if (isset($data['vehicle_id'])) $data['branch_id'] = $this->findVehicle($request, $data['vehicle_id'])->branch_id;
+        $model->fill($data);
+        $model->save();
+        $auditor->recordUpdated($request, $model, $before, 'api.v1.tires.update');
+        return response()->json($model);
+    }
+
+    public function destroy(Request $request, Auditor $auditor, string $tire): JsonResponse
+    {
+        $model = $this->findScoped($request, $tire);
+        $before = $model->toArray();
+        $model->delete();
+        $auditor->recordDeleted($request, $model, $before, 'api.v1.tires.destroy');
+        return response()->json(status: 204);
+    }
+
     private function findScoped(Request $request, string $id): Tire
     {
         return Tire::query()->tenant($request->user()->company_id, $request->user()->branch_id)->whereKey($id)->firstOrFail();
@@ -45,10 +66,10 @@ class TireController extends Controller
         return Vehicle::query()->tenant($request->user()->company_id, $request->user()->branch_id)->whereKey($id)->firstOrFail();
     }
 
-    private function validatedData(Request $request): array
+    private function validatedData(Request $request, bool $partial = false): array
     {
         return $request->validate([
-            'fire_number' => ['required', 'string', 'max:80'],
+            'fire_number' => [$partial ? 'sometimes' : 'required', 'string', 'max:80'],
             'manufacturer' => ['nullable', 'string', 'max:120'],
             'model' => ['nullable', 'string', 'max:120'],
             'size' => ['nullable', 'string', 'max:40'],
