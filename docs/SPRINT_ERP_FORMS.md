@@ -34,35 +34,17 @@ As integracoes continuam importantes, mas o usuario tambem deve conseguir cadast
 
 ## Arquitetura De Interface
 
-Manter a base atual com Blade, Vite e JavaScript modular, evoluindo sem reescrever o backend.
+Manter a base atual com Blade, Vite e TypeScript modular, evoluindo sem reescrever o backend.
 
 Estrutura proposta:
 
 ```text
-resources/js/
-  app.js
-  api/
-    client.js
-  components/
-    DataTable.js
-    EmptyState.js
-    Field.js
-    FormDrawer.js
-    Modal.js
-    Select.js
-    Toast.js
-  modules/
-    admin/
-    fleet/
-    drivers/
-    documents/
-    maintenance/
-    inventory/
-    tires/
-    financial/
-    operations/
-    workflow/
-    reports/
+resources/ts/
+  app.ts
+  api.ts
+  dashboard.ts
+  dom.ts
+  erp.ts
 ```
 
 ## Layout ERP

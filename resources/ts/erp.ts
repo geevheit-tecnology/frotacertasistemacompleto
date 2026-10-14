@@ -10,6 +10,8 @@ type ErpModule = {
     titleField: string;
     columns: [key: string, label: string][];
     fields: ErpField[];
+    canCreate?: boolean;
+    canEdit?: boolean;
     canDelete?: boolean;
 };
 
@@ -82,6 +84,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Classificação financeira para custos de frota e operações.',
         endpoint: '/api/v1/cost-centers',
         titleField: 'name',
+        canEdit: false,
         canDelete: false,
         columns: [['name', 'Nome'], ['code', 'Código'], ['status', 'Status']],
         fields: [['name', 'Nome', 'text', true], ['code', 'Código', 'text'], ['status', 'Status', 'select', false, ['ACTIVE', 'INACTIVE']]],
@@ -91,6 +94,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Lançamentos de combustível com veículo, litros, valor e hodômetro.',
         endpoint: '/api/v1/fuel-records',
         titleField: 'fuel_type',
+        canEdit: false,
         canDelete: false,
         columns: [['fuel_type', 'Combustível'], ['quantity_liters', 'Litros'], ['unit_price', 'Preço'], ['total_amount', 'Total'], ['odometer_km', 'Km'], ['filled_at', 'Data']],
         fields: [['vehicle_id', 'ID do veículo', 'text', true], ['driver_id', 'ID do motorista', 'text'], ['supplier_id', 'ID do fornecedor', 'text'], ['cost_center_id', 'ID do centro de custo', 'text'], ['fuel_type', 'Tipo de combustível', 'select', true, ['DIESEL', 'GASOLINE', 'ETHANOL', 'ARLA']], ['quantity_liters', 'Litros', 'number', true], ['unit_price', 'Preço por litro', 'number', true], ['odometer_km', 'Hodômetro', 'number', true], ['invoice_number', 'Número da nota', 'text'], ['filled_at', 'Data do abastecimento', 'date']],
@@ -100,6 +104,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Registro de autos de infração, vencimento, valor e status.',
         endpoint: '/api/v1/fines',
         titleField: 'notice_number',
+        canEdit: false,
         canDelete: false,
         columns: [['notice_number', 'Auto'], ['vehicle_id', 'Veículo'], ['driver_id', 'Motorista'], ['occurred_at', 'Ocorrência'], ['due_at', 'Vencimento'], ['amount', 'Valor'], ['status', 'Status']],
         fields: [['vehicle_id', 'ID do veículo', 'text', true], ['driver_id', 'ID do motorista', 'text'], ['notice_number', 'Número do auto', 'text', true], ['occurred_at', 'Data da ocorrência', 'date', true], ['due_at', 'Vencimento', 'date'], ['amount', 'Valor', 'number'], ['status', 'Status', 'select', false, ['OPEN', 'PAID', 'CONTESTED', 'CANCELED']], ['description', 'Descrição', 'textarea'], ['file_path', 'Arquivo', 'text']],
@@ -121,6 +126,26 @@ const modules: Record<string, ErpModule> = {
         canDelete: true,
         columns: [['driver_id', 'Motorista'], ['document_type', 'Tipo'], ['issued_at', 'Emissão'], ['expires_at', 'Vencimento'], ['status', 'Status'], ['file_path', 'Arquivo']],
         fields: [['driver_id', 'ID do motorista', 'text', true], ['document_type', 'Tipo do documento', 'text', true], ['issued_at', 'Emissão', 'date'], ['expires_at', 'Vencimento', 'date'], ['status', 'Status', 'select', false, ['VALID', 'EXPIRED', 'PENDING', 'CANCELED']], ['file_path', 'Arquivo', 'text']],
+    },
+    contracts: {
+        label: 'Contratos',
+        description: 'Contratos com fornecedores, vigência, valor e arquivo vinculado.',
+        endpoint: '/api/v1/contracts',
+        titleField: 'number',
+        canEdit: false,
+        canDelete: false,
+        columns: [['number', 'Número'], ['type', 'Tipo'], ['supplier_id', 'Fornecedor'], ['starts_at', 'Início'], ['ends_at', 'Fim'], ['amount', 'Valor'], ['status', 'Status']],
+        fields: [['supplier_id', 'ID do fornecedor', 'text'], ['number', 'Número', 'text', true], ['type', 'Tipo', 'text', true], ['starts_at', 'Início', 'date'], ['ends_at', 'Fim', 'date'], ['amount', 'Valor', 'number'], ['status', 'Status', 'select', false, ['ACTIVE', 'INACTIVE', 'EXPIRED', 'CANCELED']], ['file_path', 'Arquivo', 'text']],
+    },
+    insurancePolicies: {
+        label: 'Seguros',
+        description: 'Apólices por veículo, seguradora, prêmio e vencimento.',
+        endpoint: '/api/v1/insurance-policies',
+        titleField: 'policy_number',
+        canEdit: false,
+        canDelete: false,
+        columns: [['policy_number', 'Apólice'], ['provider', 'Seguradora'], ['vehicle_id', 'Veículo'], ['starts_at', 'Início'], ['expires_at', 'Vencimento'], ['premium_amount', 'Prêmio'], ['status', 'Status']],
+        fields: [['vehicle_id', 'ID do veículo', 'text'], ['policy_number', 'Número da apólice', 'text', true], ['provider', 'Seguradora', 'text', true], ['starts_at', 'Início', 'date'], ['expires_at', 'Vencimento', 'date', true], ['premium_amount', 'Prêmio', 'number'], ['status', 'Status', 'select', false, ['ACTIVE', 'INACTIVE', 'EXPIRED', 'CANCELED']], ['file_path', 'Arquivo', 'text']],
     },
     maintenancePlans: {
         label: 'Planos de manutenção',
@@ -163,6 +188,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Cadastro de pneus, DOT, posição, sulco, pressão e ciclo de vida.',
         endpoint: '/api/v1/tires',
         titleField: 'fire_number',
+        canEdit: false,
         canDelete: false,
         columns: [['fire_number', 'Fogo'], ['manufacturer', 'Fabricante'], ['model', 'Modelo'], ['size', 'Medida'], ['vehicle_id', 'Veículo'], ['position', 'Posição'], ['tread_depth_mm', 'Sulco'], ['status', 'Status']],
         fields: [['fire_number', 'Número de fogo', 'text', true], ['manufacturer', 'Fabricante', 'text'], ['model', 'Modelo', 'text'], ['size', 'Medida', 'text'], ['dot', 'DOT', 'text'], ['purchased_at', 'Compra', 'date'], ['purchase_cost', 'Custo', 'number'], ['initial_km', 'Km inicial', 'number'], ['vehicle_id', 'ID do veículo', 'text'], ['position', 'Posição', 'text'], ['tread_depth_mm', 'Sulco mm', 'number'], ['pressure_psi', 'Pressão PSI', 'number'], ['life_cycle', 'Ciclo', 'number'], ['retread_count', 'Recapagens', 'number'], ['status', 'Status', 'select', false, ['STOCK', 'MOUNTED', 'RETREAD', 'SCRAP']]],
@@ -172,6 +198,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Medições de sulco, pressão, desgaste e evidências visuais.',
         endpoint: '/api/v1/tire-inspections',
         titleField: 'tire_id',
+        canEdit: false,
         canDelete: false,
         columns: [['tire_id', 'Pneu'], ['driver_id', 'Motorista'], ['position', 'Posição'], ['tread_depth_mm', 'Sulco'], ['pressure_psi', 'Pressão'], ['wear_pattern', 'Desgaste'], ['visual_status', 'Visual'], ['inspected_at', 'Data']],
         fields: [['tire_id', 'ID do pneu', 'text', true], ['driver_id', 'ID do motorista', 'text'], ['position', 'Posição', 'text'], ['tread_depth_mm', 'Sulco mm', 'number', true], ['pressure_psi', 'Pressão PSI', 'number'], ['wear_pattern', 'Padrão de desgaste', 'text'], ['notes', 'Observações', 'textarea'], ['visual_confidence', 'Confiança visual', 'number'], ['visual_status', 'Status visual', 'text'], ['inspected_at', 'Data da inspeção', 'date']],
@@ -181,6 +208,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Contas a pagar/receber ligadas a veículo, OS, fornecedor e centro de custo.',
         endpoint: '/api/v1/financial-transactions',
         titleField: 'description',
+        canEdit: false,
         canDelete: false,
         columns: [['type', 'Tipo'], ['category', 'Categoria'], ['description', 'Descrição'], ['amount', 'Valor'], ['due_at', 'Vencimento'], ['paid_at', 'Pagamento'], ['status', 'Status']],
         fields: [['vehicle_id', 'ID do veículo', 'text'], ['work_order_id', 'ID da OS', 'text'], ['supplier_id', 'ID do fornecedor', 'text'], ['cost_center_id', 'ID do centro de custo', 'text'], ['type', 'Tipo', 'select', true, ['PAYABLE', 'RECEIVABLE']], ['category', 'Categoria', 'text', true], ['description', 'Descrição', 'textarea'], ['amount', 'Valor', 'number', true], ['due_at', 'Vencimento', 'date'], ['paid_at', 'Pagamento', 'date'], ['status', 'Status', 'select', false, ['OPEN', 'PAID', 'CANCELED']], ['origin', 'Origem', 'text']],
@@ -190,6 +218,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Notas com vínculo operacional e geração financeira automática.',
         endpoint: '/api/v1/invoices',
         titleField: 'number',
+        canEdit: false,
         canDelete: false,
         columns: [['number', 'Número'], ['series', 'Série'], ['supplier_id', 'Fornecedor'], ['vehicle_id', 'Veículo'], ['amount', 'Valor'], ['issued_at', 'Emissão'], ['category', 'Categoria'], ['status', 'Status']],
         fields: [['supplier_id', 'ID do fornecedor', 'text'], ['vehicle_id', 'ID do veículo', 'text'], ['work_order_id', 'ID da OS', 'text'], ['cost_center_id', 'ID do centro de custo', 'text'], ['number', 'Número', 'text', true], ['series', 'Série', 'text'], ['access_key', 'Chave de acesso', 'text'], ['issued_at', 'Emissão', 'date', true], ['amount', 'Valor', 'number', true], ['category', 'Categoria', 'text'], ['file_path', 'Arquivo', 'text'], ['status', 'Status', 'select', false, ['OPEN', 'PAID', 'CANCELED']]],
@@ -199,6 +228,7 @@ const modules: Record<string, ErpModule> = {
         description: 'Operações de rota com veículo, motorista, origem, destino e período.',
         endpoint: '/api/v1/trips',
         titleField: 'destination',
+        canEdit: false,
         canDelete: false,
         columns: [['vehicle_id', 'Veículo'], ['driver_id', 'Motorista'], ['origin', 'Origem'], ['destination', 'Destino'], ['starts_at', 'Início'], ['ends_at', 'Fim'], ['status', 'Status']],
         fields: [['vehicle_id', 'ID do veículo', 'text', true], ['driver_id', 'ID do motorista', 'text'], ['origin', 'Origem', 'text', true], ['destination', 'Destino', 'text', true], ['starts_at', 'Início', 'date', true], ['ends_at', 'Fim', 'date'], ['status', 'Status', 'select', false, ['SCHEDULED', 'IN_PROGRESS', 'DONE', 'CANCELED']]],
@@ -208,9 +238,115 @@ const modules: Record<string, ErpModule> = {
         description: 'Eventos de localização, hodômetro, horímetro, velocidade e origem da integração.',
         endpoint: '/api/v1/telematics-events',
         titleField: 'source',
+        canEdit: false,
         canDelete: false,
         columns: [['vehicle_id', 'Veículo'], ['recorded_at', 'Registro'], ['latitude', 'Latitude'], ['longitude', 'Longitude'], ['odometer_km', 'Km'], ['hourmeter', 'Horímetro'], ['speed_kmh', 'Velocidade'], ['source', 'Fonte']],
         fields: [['vehicle_id', 'ID do veículo', 'text', true], ['recorded_at', 'Data/hora', 'datetime-local', true], ['latitude', 'Latitude', 'number'], ['longitude', 'Longitude', 'number'], ['odometer_km', 'Hodômetro', 'number'], ['hourmeter', 'Horímetro', 'number'], ['speed_kmh', 'Velocidade km/h', 'number'], ['source', 'Fonte', 'text']],
+    },
+    checklistTemplates: {
+        label: 'Modelos de checklist',
+        description: 'Templates de inspeção com itens em JSON para padronizar execuções.',
+        endpoint: '/api/v1/checklist-templates',
+        titleField: 'name',
+        canEdit: false,
+        canDelete: false,
+        columns: [['name', 'Nome'], ['vehicle_type', 'Tipo veículo'], ['status', 'Status'], ['created_at', 'Criado em']],
+        fields: [['name', 'Nome', 'text', true], ['vehicle_type', 'Tipo de veículo', 'text'], ['items', 'Itens JSON', 'json', true], ['status', 'Status', 'select', false, ['ACTIVE', 'INACTIVE']]],
+    },
+    checklists: {
+        label: 'Execuções de checklist',
+        description: 'Checklists realizados com respostas, localização e evidências.',
+        endpoint: '/api/v1/checklists',
+        titleField: 'vehicle_id',
+        canEdit: false,
+        canDelete: false,
+        columns: [['vehicle_id', 'Veículo'], ['driver_id', 'Motorista'], ['odometer_km', 'Km'], ['hourmeter', 'Horímetro'], ['performed_at', 'Realizado em'], ['status', 'Status']],
+        fields: [['template_id', 'ID do template', 'text'], ['vehicle_id', 'ID do veículo', 'text', true], ['driver_id', 'ID do motorista', 'text'], ['odometer_km', 'Hodômetro', 'number', true], ['hourmeter', 'Horímetro', 'number'], ['latitude', 'Latitude', 'number'], ['longitude', 'Longitude', 'number'], ['performed_at', 'Realizado em', 'datetime-local'], ['responses', 'Respostas JSON', 'json', true]],
+    },
+    nonConformities: {
+        label: 'Não conformidades',
+        description: 'Pendências geradas por checklist e seus estados de resolução.',
+        endpoint: '/api/v1/non-conformities',
+        titleField: 'description',
+        canCreate: false,
+        canEdit: true,
+        canDelete: false,
+        columns: [['vehicle_id', 'Veículo'], ['checklist_execution_id', 'Checklist'], ['severity', 'Severidade'], ['status', 'Status'], ['description', 'Descrição'], ['created_at', 'Criada em']],
+        fields: [['status', 'Status', 'select', true, ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CANCELED']]],
+    },
+    rules: {
+        label: 'Regras / workflows',
+        description: 'Automação de eventos, condições, ações, prioridade e aprovação.',
+        endpoint: '/api/v1/rules',
+        titleField: 'name',
+        canDelete: true,
+        columns: [['name', 'Nome'], ['trigger_event', 'Evento'], ['severity', 'Severidade'], ['priority', 'Prioridade'], ['requires_approval', 'Aprovação'], ['status', 'Status']],
+        fields: [['name', 'Nome', 'text', true], ['trigger_event', 'Evento gatilho', 'text', true], ['conditions', 'Condições JSON', 'json'], ['actions', 'Ações JSON', 'json'], ['severity', 'Severidade', 'select', false, ['BAIXO', 'MEDIO', 'ALTO', 'CRITICO']], ['priority', 'Prioridade', 'number'], ['requires_approval', 'Requer aprovação', 'checkbox'], ['status', 'Status', 'select', false, ['ACTIVE', 'INACTIVE']]],
+    },
+    ruleExecutions: {
+        label: 'Execuções de regras',
+        description: 'Histórico de regras executadas, aprovações e rejeições.',
+        endpoint: '/api/v1/rule-executions',
+        titleField: 'trigger_event',
+        canCreate: false,
+        canEdit: false,
+        canDelete: false,
+        columns: [['rule_id', 'Regra'], ['trigger_event', 'Evento'], ['entity', 'Entidade'], ['entity_id', 'ID entidade'], ['status', 'Status'], ['executed_at', 'Executado em']],
+        fields: [],
+    },
+    tasks: {
+        label: 'Tarefas',
+        description: 'Ações operacionais criadas por alertas, workflows e checklist.',
+        endpoint: '/api/v1/tasks',
+        titleField: 'title',
+        canCreate: false,
+        canEdit: true,
+        canDelete: false,
+        columns: [['title', 'Título'], ['priority', 'Prioridade'], ['status', 'Status'], ['assignee_id', 'Responsável'], ['due_at', 'Prazo'], ['entity', 'Entidade']],
+        fields: [['status', 'Status', 'select', true, ['OPEN', 'IN_PROGRESS', 'DONE', 'CANCELED']], ['assignee_id', 'ID do responsável', 'text'], ['due_at', 'Prazo', 'date']],
+    },
+    alerts: {
+        label: 'Alertas',
+        description: 'Riscos e ocorrências abertas pelo motor preventivo.',
+        endpoint: '/api/v1/alerts',
+        titleField: 'message',
+        canCreate: false,
+        canEdit: true,
+        canDelete: false,
+        columns: [['category', 'Categoria'], ['severity', 'Severidade'], ['status', 'Status'], ['entity', 'Entidade'], ['message', 'Mensagem'], ['alert_date', 'Data']],
+        fields: [['status', 'Status', 'select', true, ['ABERTO', 'EM_TRATAMENTO', 'RESOLVIDO', 'IGNORADO']], ['assignee_id', 'ID do responsável', 'text']],
+    },
+    insights: {
+        label: 'Insights',
+        description: 'Recomendações priorizadas e oportunidades de melhoria.',
+        endpoint: '/api/v1/insights',
+        titleField: 'title',
+        canCreate: false,
+        canEdit: true,
+        canDelete: false,
+        columns: [['title', 'Título'], ['type', 'Tipo'], ['priority', 'Prioridade'], ['status', 'Status'], ['created_at', 'Criado em']],
+        fields: [['status', 'Status', 'select', true, ['OPEN', 'IN_PROGRESS', 'DONE', 'DISMISSED']]],
+    },
+    evidences: {
+        label: 'Evidências',
+        description: 'Arquivos e referências ligados a qualquer entidade operacional.',
+        endpoint: '/api/v1/evidences',
+        titleField: 'file_name',
+        canEdit: false,
+        canDelete: false,
+        columns: [['entity', 'Entidade'], ['entity_id', 'ID entidade'], ['type', 'Tipo'], ['file_name', 'Arquivo'], ['mime_type', 'MIME'], ['storage_path', 'Caminho']],
+        fields: [['entity', 'Entidade', 'text', true], ['entity_id', 'ID da entidade', 'text', true], ['type', 'Tipo', 'text', true], ['file_name', 'Nome do arquivo', 'text'], ['mime_type', 'MIME', 'text'], ['storage_path', 'Caminho storage', 'text', true]],
+    },
+    notifications: {
+        label: 'Notificações',
+        description: 'Fila de notificações geradas por workflows e alertas.',
+        endpoint: '/api/v1/notifications',
+        titleField: 'title',
+        canCreate: false,
+        canEdit: false,
+        canDelete: false,
+        columns: [['title', 'Título'], ['channel', 'Canal'], ['recipient', 'Destinatário'], ['status', 'Status'], ['created_at', 'Criada em']],
+        fields: [],
     },
 };
 
@@ -236,6 +372,10 @@ const renderMenu = (state: AppState): void => {
     }));
 };
 
+const canCreate = (module: ErpModule): boolean => module.canCreate !== false;
+
+const canEdit = (module: ErpModule): boolean => module.canEdit !== false;
+
 export const renderErpTable = (state: AppState): void => {
     const module = current(state);
     const search = ($<HTMLInputElement>('[data-erp-search]')?.value || '').toLowerCase();
@@ -247,6 +387,7 @@ export const renderErpTable = (state: AppState): void => {
     setText('[data-erp-title]', module.label);
     setText('[data-erp-description]', module.description);
     setText('[data-erp-count]', `${records.length} registro(s)`);
+    $<HTMLButtonElement>('[data-erp-new]')?.classList.toggle('is-hidden', !canCreate(module));
 
     if (!head || !body) return;
 
@@ -264,7 +405,7 @@ export const renderErpTable = (state: AppState): void => {
             ${module.columns.map(([key]) => `<td class="px-4 py-3 text-slate-700 whitespace-nowrap">${escapeHtml(formatValue(record[key]))}</td>`).join('')}
             <td class="px-4 py-3">
                 <div class="flex justify-end gap-2">
-                    <button type="button" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold" data-erp-edit="${escapeHtml(record.id)}">Editar</button>
+                    ${canEdit(module) ? `<button type="button" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold" data-erp-edit="${escapeHtml(record.id)}">Editar</button>` : ''}
                     ${module.canDelete ? `<button type="button" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold" data-erp-delete="${escapeHtml(record.id)}">Excluir</button>` : ''}
                 </div>
             </td>
@@ -288,7 +429,7 @@ const closeModal = (state: AppState): void => {
 const openModal = (state: AppState, record: ApiRecord | null = null): void => {
     const module = current(state);
     const form = $<HTMLFormElement>('[data-erp-form]');
-    if (!form) return;
+    if (!form || (!record && !canCreate(module)) || (record && !canEdit(module))) return;
 
     state.erpEditingId = record?.id || null;
     setText('[data-erp-form-kicker]', module.label);
@@ -305,8 +446,10 @@ const openModal = (state: AppState, record: ApiRecord | null = null): void => {
                 <option value="">Selecione</option>
                 ${options.map((option) => `<option value="${escapeHtml(option)}" ${value === option ? 'selected' : ''}>${escapeHtml(option)}</option>`).join('')}
                </select>`
-            : type === 'textarea'
+            : type === 'textarea' || type === 'json'
                 ? `<textarea name="${name}" ${required ? 'required' : ''} rows="4" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500">${escapeHtml(formatValue(value) === '-' ? '' : formatValue(value))}</textarea>`
+            : type === 'checkbox'
+                ? `<input name="${name}" type="checkbox" value="1" ${value ? 'checked' : ''} class="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">`
             : `<input name="${name}" type="${type}" value="${escapeHtml(formatValue(value) === '-' ? '' : formatValue(value))}" ${required ? 'required' : ''} class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500">`;
         wrapper.innerHTML = `<span class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(label)}${required ? ' *' : ''}</span>${input}`;
         return wrapper;
@@ -319,11 +462,26 @@ const submitForm = async (state: AppState, event: SubmitEvent): Promise<void> =>
     event.preventDefault();
     const module = current(state);
     const form = event.currentTarget as HTMLFormElement;
-    const data = Object.fromEntries(new FormData(form).entries());
+    const data: Record<string, unknown> = Object.fromEntries(new FormData(form).entries());
 
     Object.keys(data).forEach((key) => {
         if (data[key] === '') delete data[key];
     });
+
+    try {
+        module.fields.forEach(([name, , type]) => {
+            if (type === 'json' && typeof data[name] === 'string') {
+                data[name] = JSON.parse(data[name] as string);
+            }
+
+            if (type === 'checkbox') {
+                data[name] = data[name] === '1';
+            }
+        });
+    } catch {
+        setText('[data-erp-message]', 'JSON invalido no formulario.');
+        return;
+    }
 
     try {
         setText('[data-erp-message]', 'Salvando...');
