@@ -105,16 +105,21 @@ class MissionControlController extends Controller
                 'attention_tread' => (clone $tires)->whereBetween('tread_depth_mm', [1.61, 3.0])->count(),
             ],
             'financial' => [
-                'open_payables' => (clone $financial)->where('type', 'PAYABLE')->where('status', 'OPEN')->sum('amount'),
-                'paid_expenses' => (clone $financial)->where('type', 'PAYABLE')->where('status', 'PAID')->sum('amount'),
+                'open_payables' => $this->money((clone $financial)->where('type', 'PAYABLE')->where('status', 'OPEN')->sum('amount')),
+                'paid_expenses' => $this->money((clone $financial)->where('type', 'PAYABLE')->where('status', 'PAID')->sum('amount')),
                 'invoices_pending' => (clone $invoices)->where('status', 'PENDING')->count(),
                 'invoices_without_link' => (clone $invoices)->whereJsonContains('flags', 'MISSING_OPERATIONAL_LINK')->count(),
             ],
             'fuel' => [
                 'records' => (clone $fuel)->count(),
                 'total_liters' => (clone $fuel)->sum('quantity_liters'),
-                'total_amount' => (clone $fuel)->sum('total_amount'),
+                'total_amount' => $this->money((clone $fuel)->sum('total_amount')),
             ],
         ]);
+    }
+
+    private function money(mixed $value): string
+    {
+        return number_format((float) $value, 2, '.', '');
     }
 }

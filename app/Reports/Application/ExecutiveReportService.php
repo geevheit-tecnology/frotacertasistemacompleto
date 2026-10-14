@@ -40,11 +40,16 @@ class ExecutiveReportService
                 'completed_checklists' => ChecklistExecution::query()->tenant($companyId, $branchId)->where('status', 'COMPLETED')->count(),
             ],
             'costs' => [
-                'open_payables' => (clone $financial)->where('type', 'PAYABLE')->where('status', 'OPEN')->sum('amount'),
-                'paid_expenses' => (clone $financial)->where('type', 'PAYABLE')->where('status', 'PAID')->sum('amount'),
-                'fuel_amount' => (clone $fuel)->sum('total_amount'),
+                'open_payables' => $this->money((clone $financial)->where('type', 'PAYABLE')->where('status', 'OPEN')->sum('amount')),
+                'paid_expenses' => $this->money((clone $financial)->where('type', 'PAYABLE')->where('status', 'PAID')->sum('amount')),
+                'fuel_amount' => $this->money((clone $fuel)->sum('total_amount')),
                 'fuel_liters' => (clone $fuel)->sum('quantity_liters'),
             ],
         ];
+    }
+
+    private function money(mixed $value): string
+    {
+        return number_format((float) $value, 2, '.', '');
     }
 }
