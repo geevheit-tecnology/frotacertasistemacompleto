@@ -348,7 +348,41 @@ const modules: Record<string, ErpModule> = {
         columns: [['title', 'Título'], ['channel', 'Canal'], ['recipient', 'Destinatário'], ['status', 'Status'], ['created_at', 'Criada em']],
         fields: [],
     },
+    complianceCalendar: {
+        label: 'Calendário compliance',
+        description: 'Vencimentos próximos de documentos, seguros, contratos e tacógrafos.',
+        endpoint: '/api/v1/compliance-calendar',
+        titleField: 'title',
+        canCreate: false,
+        canEdit: false,
+        canDelete: false,
+        columns: [['type', 'Tipo'], ['title', 'Título'], ['entity', 'Entidade'], ['entity_id', 'ID'], ['expires_at', 'Vencimento'], ['days_until_due', 'Dias'], ['severity', 'Severidade']],
+        fields: [],
+    },
+    auditLogs: {
+        label: 'Auditoria',
+        description: 'Histórico de ações executadas no SaaS por usuário, entidade e origem.',
+        endpoint: '/api/v1/audit-logs',
+        titleField: 'action',
+        canCreate: false,
+        canEdit: false,
+        canDelete: false,
+        columns: [['occurred_at', 'Data'], ['actor_id', 'Usuário'], ['entity', 'Entidade'], ['entity_id', 'ID'], ['action', 'Ação'], ['origin', 'Origem'], ['ip_address', 'IP']],
+        fields: [],
+    },
 };
+
+const moduleGroups: [label: string, keys: string[]][] = [
+    ['Administração', ['companies', 'branches', 'users']],
+    ['Frota', ['vehicles', 'drivers', 'trips', 'telematicsEvents']],
+    ['Documentos', ['vehicleDocuments', 'driverDocuments', 'contracts', 'insurancePolicies', 'tachographs', 'complianceCalendar']],
+    ['Manutenção', ['suppliers', 'inventoryParts', 'maintenancePlans', 'oilServices', 'workOrders']],
+    ['Pneus', ['tires', 'tireInspections']],
+    ['Financeiro', ['fuelRecords', 'fines', 'financialTransactions', 'costCenters', 'invoices']],
+    ['Checklist', ['checklistTemplates', 'checklists', 'nonConformities']],
+    ['Workflow', ['rules', 'ruleExecutions', 'tasks', 'alerts', 'insights', 'evidences', 'notifications']],
+    ['Relatórios', ['auditLogs']],
+];
 
 const formatValue = (value: unknown): string => {
     if (value === null || value === undefined || value === '') return '-';
@@ -362,13 +396,22 @@ const renderMenu = (state: AppState): void => {
     const target = $('[data-erp-menu]');
     if (!target) return;
 
-    target.replaceChildren(...Object.entries(modules).map(([key, module]) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.erpModule = key;
-        button.className = `w-full text-left px-4 py-3 rounded-xl transition-colors ${state.erpModule === key ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
-        button.innerHTML = `<span class="block font-bold">${escapeHtml(module.label)}</span><span class="block text-xs ${state.erpModule === key ? 'text-slate-300' : 'text-slate-400'}">${escapeHtml(module.description)}</span>`;
-        return button;
+    target.replaceChildren(...moduleGroups.map(([label, keys]) => {
+        const section = document.createElement('section');
+        section.className = 'space-y-2 border-b border-slate-100 pb-3 last:border-b-0';
+        section.innerHTML = `<p class="px-2 text-xs font-bold uppercase tracking-wider text-slate-400">${escapeHtml(label)}</p>`;
+        section.append(...keys.flatMap((key) => {
+            const module = modules[key];
+            if (!module) return [];
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.erpModule = key;
+            button.className = `w-full text-left px-4 py-3 rounded-xl transition-colors ${state.erpModule === key ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+            button.innerHTML = `<span class="block font-bold">${escapeHtml(module.label)}</span><span class="block text-xs ${state.erpModule === key ? 'text-slate-300' : 'text-slate-400'}">${escapeHtml(module.description)}</span>`;
+            return [button];
+        }));
+        return section;
     }));
 };
 
