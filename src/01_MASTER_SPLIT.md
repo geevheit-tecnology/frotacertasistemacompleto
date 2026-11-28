@@ -28,12 +28,10 @@ Ele deve funcionar como um **Fleet Intelligence / Fleet Operations Platform**, c
 
 Utilizar:
 
-* PHP 8.4+
-* Laravel
+* Go com chi, pgx, sqlc e goose
 * PostgreSQL
 * Redis
-* Laravel Queue
-* Laravel Scheduler
+* Jobs agendados conforme a infraestrutura adotada no backend
 * REST API
 * OpenAPI
 * Docker
@@ -41,8 +39,8 @@ Utilizar:
 
 Frontend:
 
-* Blade + Livewire ou
-* React/Vue integrado ao Laravel
+* Next.js com TypeScript
+* Flutter no aplicativo móvel
 
 Escolher a abordagem que proporcione melhor manutenção e produtividade, mas manter a API desacoplada para integração futura com aplicativos móveis.
 

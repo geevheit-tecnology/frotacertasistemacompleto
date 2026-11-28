@@ -34,3 +34,13 @@ Devem ter feedback visual de hover e active.
 
 ## Dark Mode
 Suporte nativo preparado através do tailwind `dark:` modifier, visando garantir conforto em ambientes operacionais escuros.
+
+
+## Nova plataforma — azul Firenze (2026-11-07)
+
+Identidade solicitada pelo usuário para Next.js e Flutter: azul principal `#1D4E89`, texto `#1E2E45`, texto secundário `#64748B`, fundo `#F5F7FB` e superfícies azuis suaves `#EDF3FB`. O destaque da etapa usa azul claro, bordas discretas e sombra suave. Conexão ativa usa azul e mantém o rótulo textual; indisponibilidade mantém o indicador âmbar. Layout e comportamento preservados.
+
+
+### Temas claro e escuro
+
+Requisito permanente da nova interface: cada tela deve respeitar ambos os temas e manter o azul Firenze. Usar tokens semânticos para fundo, superfície, texto, borda e destaque, evitando cores claras fixas. Web: seletor Sistema/Claro/Escuro no cabeçalho, preferência persistida em `frotacerta-theme`; sem escolha manual, acompanhar o sistema. Flutter: `theme`, `darkTheme` e `ThemeMode.system`, acompanhando o dispositivo. Validar novos componentes nos dois temas.

@@ -1,6 +1,0 @@
-.env
-.phpunit.result.cache
-.laravel-skeleton
-node_modules
-storage/logs/*
-vendor

@@ -1,29 +1,16 @@
-# TASKS
+# Etapas do FrotaCerta
 
-## P0
-*Crítico*
-* `TASK-001` - Configurar ambiente de desenvolvimento local (PHP, extensões, Docker backend). **Status**: DONE
-* `TASK-007` - Remover segredos de configuracao versionada e exigir variaveis reais no provedor de deploy. **Status**: DONE
-* `TASK-008` - Corrigir vulnerabilidades conhecidas em dependencias PHP e JS. **Status**: DONE
-* `TASK-009` - Criar CI minimo com testes, build e audits. **Status**: DONE
-* `TASK-011` - Criar manual SaaS operacional e bootstrap inicial com filial. **Status**: DONE
+Siga a ordem de implementação em `agents.md`.
 
-## P1
-*Alta prioridade*
-* `TASK-002` - Refinar interface web de Mission Control (UI/UX) para o padrão premium estipulado. **Status**: DONE
-* `TASK-003` - Auditar segurança dos endpoints e RBAC (garantir que não há bypass de roles). **Status**: DONE
-* `TASK-010` - Validar deploy preview com Neon real e variaveis configuradas no provedor. **Status**: TODO
-* `TASK-012` - Ampliar suite de isolamento multiempresa/multifilial por endpoint. **Status**: TODO
-* `TASK-013` - Executar `docs/SPRINT_ERP_FORMS.md` para transformar Mission Control em ERP SaaS com formularios CRUD. **Status**: TODO
-
-## P2
-*Média prioridade*
-* `TASK-004` - Extração final de componentes visuais para reaproveitamento (Blade/Vue/React se utilizado). **Status**: TODO
-
-## P3
-*Baixa prioridade*
-* `TASK-005` - Otimização de queries pesadas no Mission Control Dashboard. **Status**: TODO
-
-## FUTURE
-*Melhorias futuras*
-* `TASK-006` - App Mobile offline-first com integração de câmera para análise de IA em pneus. **Status**: TODO
+- `V2-001` — Prompt 1: monorepo Go/Next.js/Flutter, health/readiness, ambiente isolado, OpenAPI e testes. **Status**: DONE — testes Go com race/PostgreSQL real, vet/build, Next.js typecheck/build/audit e Flutter analyze/test/build web passaram. Web HTTP 200; API e banco conectados.
+- `V2-002` — Prompt 2: JWT, refresh, usuários, perfis e filiais. **Status**: TODO
+- `V2-003` — Prompt 3: veículos e linha do tempo auditada. **Status**: TODO
+- `V2-004` — Prompt 4: documentos e alertas de vencimento. **Status**: TODO
+- `V2-005` — Prompt 5: manutenção preventiva e ordens de serviço. **Status**: TODO
+- `V2-006` — Prompt 6: garantias e ressarcimento. **Status**: TODO
+- `V2-007` — Prompt 7: motor de aptidão e exceções auditadas. **Status**: TODO
+- `V2-008` — Prompt 8: financeiro por veículo, metas e margem. **Status**: TODO
+- `V2-009` — Prompt 9: integrações, idempotência, filas e webhook. **Status**: TODO
+- `V2-010` — Prompt 10: painel da diretoria com cliente TS gerado. **Status**: TODO
+- `V2-011` — Prompt 11: app do motorista com cliente Dart gerado. **Status**: TODO
+- `V2-012` — Planejar transferência de dados/usuários e equivalência dos módulos de frota (incluindo pneus, estoque e workflows), backup, ensaio, rollback e troca definitiva. **Status**: TODO
