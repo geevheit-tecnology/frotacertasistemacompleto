@@ -29,6 +29,8 @@ services:
       HTTP_ADDR: 0.0.0.0:8080
       DATABASE_URL: postgres://fleet:local_only@postgres:5432/frotacerta_v2?sslmode=disable
       LOG_LEVEL: info
+      FIPE_SYNC_ENABLED: ${FIPE_SYNC_ENABLED:-true}
+      FIPE_TOKEN: ${FIPE_TOKEN:-}
       JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET com pelo menos 32 bytes aleatórios}
     ports:
       - "127.0.0.1:8080:8080"

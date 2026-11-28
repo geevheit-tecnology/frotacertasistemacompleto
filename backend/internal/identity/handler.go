@@ -33,11 +33,11 @@ func (h *Handler) Register(r chi.Router) {
 		r.With(h.throttle).Post("/login", h.login)
 		r.With(h.throttle).Post("/refresh", h.refresh)
 		r.Group(func(r chi.Router) {
-			r.Use(h.authenticate)
-			r.Get("/me", func(w http.ResponseWriter, r *http.Request) { httpapi.WriteJSON(w, 200, principal(r).User) })
+			r.Use(h.Authenticate)
+			r.Get("/me", func(w http.ResponseWriter, r *http.Request) { httpapi.WriteJSON(w, 200, RequestPrincipal(r).User) })
 			r.Post("/logout", func(w http.ResponseWriter, r *http.Request) {
-				if e := h.s.Logout(r.Context(), principal(r)); e != nil {
-					replyError(w, r, e)
+				if e := h.s.Logout(r.Context(), RequestPrincipal(r)); e != nil {
+					WriteFault(w, r, e)
 					return
 				}
 				w.WriteHeader(204)
@@ -45,7 +45,7 @@ func (h *Handler) Register(r chi.Router) {
 		})
 	})
 	r.Group(func(r chi.Router) {
-		r.Use(h.authenticate)
+		r.Use(h.Authenticate)
 		r.Get("/api/v1/profiles", func(w http.ResponseWriter, r *http.Request) {
 			httpapi.WriteJSON(w, 200, map[string]any{"data": h.s.Profiles()})
 		})
@@ -59,11 +59,11 @@ func (h *Handler) Register(r chi.Router) {
 		r.Put("/api/v1/branches/{id}", h.saveBranch)
 	})
 }
-func replyError(w http.ResponseWriter, r *http.Request, err error) {
+func WriteFault(w http.ResponseWriter, r *http.Request, err error) {
 	f := fault(err)
 	httpapi.WriteError(w, r, f.Status, f.Code, f.Message)
 }
-func decode(w http.ResponseWriter, r *http.Request, v any) bool {
+func DecodeJSON(w http.ResponseWriter, r *http.Request, v any) bool {
 	content := strings.Split(r.Header.Get("Content-Type"), ";")[0]
 	if content != "application/json" {
 		httpapi.WriteError(w, r, 400, "invalid_json", "Envie um objeto JSON válido.")
@@ -87,16 +87,16 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 		Email    string `json:"email"`
 		Password string `json:"password"`
 	}
-	if !decode(w, r, &in) {
+	if !DecodeJSON(w, r, &in) {
 		return
 	}
 	if in.Email == "" || len(in.Email) > 254 || len(in.Password) == 0 || len(in.Password) > 72 {
-		replyError(w, r, ErrValidation)
+		WriteFault(w, r, ErrValidation)
 		return
 	}
 	pair, e := h.s.Login(r.Context(), in.Email, in.Password)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	httpapi.WriteJSON(w, 200, pair)
@@ -105,82 +105,84 @@ func (h *Handler) refresh(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		RefreshToken string `json:"refresh_token"`
 	}
-	if !decode(w, r, &in) {
+	if !DecodeJSON(w, r, &in) {
 		return
 	}
 	if len(in.RefreshToken) > 200 {
-		replyError(w, r, ErrCredentials)
+		WriteFault(w, r, ErrCredentials)
 		return
 	}
 	pair, e := h.s.Refresh(r.Context(), in.RefreshToken)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	httpapi.WriteJSON(w, 200, pair)
 }
-func (h *Handler) authenticate(next http.Handler) http.Handler {
+func (h *Handler) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		parts := strings.Fields(r.Header.Get("Authorization"))
 		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") || len(parts[1]) > 4096 {
-			replyError(w, r, ErrCredentials)
+			WriteFault(w, r, ErrCredentials)
 			return
 		}
 		p, e := h.s.Authenticate(r.Context(), parts[1])
 		if e != nil {
-			replyError(w, r, e)
+			WriteFault(w, r, e)
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), principalKey{}, p)))
 	})
 }
-func principal(r *http.Request) Principal { return r.Context().Value(principalKey{}).(Principal) }
-func pathID(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
+func RequestPrincipal(r *http.Request) Principal {
+	return r.Context().Value(principalKey{}).(Principal)
+}
+func PathID(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
 	id, e := uuid.Parse(chi.URLParam(r, "id"))
 	if e != nil || id == uuid.Nil {
-		replyError(w, r, ErrNotFound)
+		WriteFault(w, r, ErrNotFound)
 		return uuid.Nil, false
 	}
 	return id, true
 }
-func pagination(w http.ResponseWriter, r *http.Request) (int32, int32, bool) {
+func Pagination(w http.ResponseWriter, r *http.Request) (int32, int32, bool) {
 	l, o := 25, 0
 	var e error
 	for k, ptr := range map[string]*int{"limit": &l, "offset": &o} {
 		if raw := r.URL.Query().Get(k); raw != "" {
 			*ptr, e = strconv.Atoi(raw)
 			if e != nil {
-				replyError(w, r, ErrValidation)
+				WriteFault(w, r, ErrValidation)
 				return 0, 0, false
 			}
 		}
 	}
 	if l < 1 || l > 100 || o < 0 || o > 1000000 {
-		replyError(w, r, ErrValidation)
+		WriteFault(w, r, ErrValidation)
 		return 0, 0, false
 	}
 	return int32(l), int32(o), true
 }
 func (h *Handler) users(w http.ResponseWriter, r *http.Request) {
-	l, o, ok := pagination(w, r)
+	l, o, ok := Pagination(w, r)
 	if !ok {
 		return
 	}
-	data, e := h.s.Users(r.Context(), principal(r), l, o)
+	data, e := h.s.Users(r.Context(), RequestPrincipal(r), l, o)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	httpapi.WriteJSON(w, 200, map[string]any{"data": data, "limit": l, "offset": o})
 }
 func (h *Handler) user(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(w, r)
+	id, ok := PathID(w, r)
 	if !ok {
 		return
 	}
-	data, e := h.s.User(r.Context(), principal(r), id)
+	data, e := h.s.User(r.Context(), RequestPrincipal(r), id)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	httpapi.WriteJSON(w, 200, data)
@@ -190,18 +192,18 @@ func (h *Handler) saveUser(w http.ResponseWriter, r *http.Request) {
 	id := uuid.Nil
 	var ok bool
 	if !create {
-		id, ok = pathID(w, r)
+		id, ok = PathID(w, r)
 		if !ok {
 			return
 		}
 	}
 	var in UserInput
-	if !decode(w, r, &in) {
+	if !DecodeJSON(w, r, &in) {
 		return
 	}
-	out, e := h.s.SaveUser(r.Context(), principal(r), id, in, create)
+	out, e := h.s.SaveUser(r.Context(), RequestPrincipal(r), id, in, create)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	status := 200
@@ -211,25 +213,25 @@ func (h *Handler) saveUser(w http.ResponseWriter, r *http.Request) {
 	httpapi.WriteJSON(w, status, out)
 }
 func (h *Handler) branches(w http.ResponseWriter, r *http.Request) {
-	l, o, ok := pagination(w, r)
+	l, o, ok := Pagination(w, r)
 	if !ok {
 		return
 	}
-	data, e := h.s.Branches(r.Context(), principal(r), l, o)
+	data, e := h.s.Branches(r.Context(), RequestPrincipal(r), l, o)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	httpapi.WriteJSON(w, 200, map[string]any{"data": data, "limit": l, "offset": o})
 }
 func (h *Handler) branch(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(w, r)
+	id, ok := PathID(w, r)
 	if !ok {
 		return
 	}
-	data, e := h.s.Branch(r.Context(), principal(r), id)
+	data, e := h.s.Branch(r.Context(), RequestPrincipal(r), id)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	httpapi.WriteJSON(w, 200, data)
@@ -239,18 +241,18 @@ func (h *Handler) saveBranch(w http.ResponseWriter, r *http.Request) {
 	id := uuid.Nil
 	var ok bool
 	if !create {
-		id, ok = pathID(w, r)
+		id, ok = PathID(w, r)
 		if !ok {
 			return
 		}
 	}
 	var in BranchInput
-	if !decode(w, r, &in) {
+	if !DecodeJSON(w, r, &in) {
 		return
 	}
-	out, e := h.s.SaveBranch(r.Context(), principal(r), id, in, create)
+	out, e := h.s.SaveBranch(r.Context(), RequestPrincipal(r), id, in, create)
 	if e != nil {
-		replyError(w, r, e)
+		WriteFault(w, r, e)
 		return
 	}
 	status := 200

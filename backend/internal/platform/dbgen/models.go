@@ -20,6 +20,17 @@ type FrotacertaV2Company struct {
 	Name string
 }
 
+type FrotacertaV2FipeQuote struct {
+	Category        string
+	Code            string
+	YearID          string
+	LastAttemptAt   pgtype.Timestamptz
+	AmountCents     pgtype.Int8
+	ReferenceMonth  string
+	ReferencePeriod int32
+	CheckedAt       pgtype.Timestamptz
+}
+
 type FrotacertaV2IdentityAudit struct {
 	ID        pgtype.UUID
 	CompanyID pgtype.UUID
@@ -58,4 +69,37 @@ type FrotacertaV2User struct {
 	PasswordHash string
 	Role         string
 	Active       bool
+}
+
+type FrotacertaV2Vehicle struct {
+	ID           pgtype.UUID
+	CompanyID    pgtype.UUID
+	BranchID     pgtype.UUID
+	Plate        string
+	Renavam      string
+	Chassis      string
+	Prefix       string
+	Brand        string
+	Model        string
+	Year         int32
+	Type         string
+	CostCenter   string
+	Status       string
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+	FipeCategory string
+	FipeCode     string
+	FipeYearID   string
+}
+
+type FrotacertaV2VehicleTimeline struct {
+	ID         pgtype.UUID
+	VehicleID  pgtype.UUID
+	ActorID    pgtype.UUID
+	BranchID   pgtype.UUID
+	Action     string
+	BeforeData []byte
+	AfterData  []byte
+	Reason     string
+	CreatedAt  pgtype.Timestamptz
 }

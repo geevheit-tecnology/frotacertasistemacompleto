@@ -80,7 +80,7 @@ Com Docker completo, após carregar o ambiente:
 docker compose -f compose.v2.yaml up --build -d api
 ```
 
-Migration permanece explícita no serviço `migrate`, sem DDL no boot da API. `GET /ready` agora exige versão de schema >= 2. O binário `bootstrap` também é incluído na imagem; aplicação do contêiner ainda requer validação própria.
+Migration permanece explícita no serviço `migrate`, sem DDL no boot da API. `GET /ready` agora exige versão de schema >= 2. Versões posteriores podem elevar o requisito de schema. O binário `bootstrap` também é incluído na imagem; aplicação do contêiner ainda requer validação própria.
 
 ## Testes
 

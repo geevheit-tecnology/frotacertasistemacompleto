@@ -65,6 +65,10 @@ func permissions(role string) []string {
 	}
 	return []string{}
 }
+
+// HasPermission checks a profile permission using the authenticated user's role.
+func HasPermission(u User, permission string) bool { return allowed(u, permission) }
+
 func allowed(u User, permission string) bool {
 	for _, p := range permissions(u.Role) {
 		if p == permission {

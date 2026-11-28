@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/frotacerta/frotacerta/backend/db/migrations"
+	"github.com/frotacerta/frotacerta/backend/internal/platform/jobs"
+	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 )
@@ -41,5 +43,13 @@ func run() error {
 	if err := goose.SetDialect("postgres"); err != nil {
 		return err
 	}
-	return goose.RunContext(ctx, os.Args[1], db, ".")
+	if err := goose.RunContext(ctx, os.Args[1], db, "."); err != nil || os.Args[1] != "up" {
+		return err
+	}
+	pool, err := pgxpool.New(ctx, connection)
+	if err != nil {
+		return fmt.Errorf("configuração da fila PostgreSQL inválida")
+	}
+	defer pool.Close()
+	return jobs.Migrate(ctx, pool)
 }

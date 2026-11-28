@@ -30,7 +30,7 @@ func (r *Repository) Ready(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if version < 2 {
+	if version < 4 {
 		return fmt.Errorf("migrations pendentes")
 	}
 	return nil

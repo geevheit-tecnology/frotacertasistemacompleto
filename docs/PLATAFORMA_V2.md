@@ -2,7 +2,7 @@
 
 ## Escopo
 
-A plataforma usa Go, Next.js e Flutter. A etapa atual inclui autenticação, perfis e filiais.
+A plataforma usa Go, Next.js e Flutter. A API inclui autenticação, perfis, filiais e [veículos](VEICULOS.md).
 
 ## Estrutura
 
@@ -114,7 +114,7 @@ CI da nova plataforma: `.github/workflows/platform-v2.yml`, com PostgreSQL desca
 
 ## Próximo passo
 
-Cadastro e ciclo de vida de veículos, conforme o Prompt 3 em `agents.md`.
+Documentos e alertas de vencimento, conforme o Prompt 4 em `agents.md`.
 
 ## Evidências locais — 2026-11-07
 

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type FrotacertaV2Branch struct {
@@ -20,6 +21,17 @@ type FrotacertaV2Branch struct {
 type FrotacertaV2Company struct {
 	ID   uuid.UUID
 	Name string
+}
+
+type FrotacertaV2FipeQuote struct {
+	Category        string
+	Code            string
+	YearID          string
+	LastAttemptAt   time.Time
+	AmountCents     pgtype.Int8
+	ReferenceMonth  string
+	ReferencePeriod int32
+	CheckedAt       pgtype.Timestamptz
 }
 
 type FrotacertaV2IdentityAudit struct {
@@ -60,4 +72,37 @@ type FrotacertaV2User struct {
 	PasswordHash string
 	Role         string
 	Active       bool
+}
+
+type FrotacertaV2Vehicle struct {
+	ID           uuid.UUID
+	CompanyID    uuid.UUID
+	BranchID     uuid.UUID
+	Plate        string
+	Renavam      string
+	Chassis      string
+	Prefix       string
+	Brand        string
+	Model        string
+	Year         int32
+	Type         string
+	CostCenter   string
+	Status       string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	FipeCategory string
+	FipeCode     string
+	FipeYearID   string
+}
+
+type FrotacertaV2VehicleTimeline struct {
+	ID         uuid.UUID
+	VehicleID  uuid.UUID
+	ActorID    uuid.UUID
+	BranchID   *uuid.UUID
+	Action     string
+	BeforeData []byte
+	AfterData  []byte
+	Reason     string
+	CreatedAt  time.Time
 }
