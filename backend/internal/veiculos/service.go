@@ -160,3 +160,9 @@ func validStatus(status string) bool {
 		return false
 	}
 }
+
+// MaintenanceEligible exposes the lifecycle decision for the preventive worker.
+func (s *Service) MaintenanceEligible(ctx context.Context, id uuid.UUID) (bool, error) {
+	status, err := s.repo.lifecycleStatus(ctx, id)
+	return status != "BAIXADO", err
+}

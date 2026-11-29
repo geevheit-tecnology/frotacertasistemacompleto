@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const branchByID = `-- name: BranchByID :one
@@ -32,6 +33,15 @@ func (q *Queries) BranchByID(ctx context.Context, arg BranchByIDParams) (Frotace
 		&i.Active,
 	)
 	return i, err
+}
+
+const claimInstallation = `-- name: ClaimInstallation :exec
+INSERT INTO frotacerta_v2.installation_owner (user_id) VALUES ($1)
+`
+
+func (q *Queries) ClaimInstallation(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, claimInstallation, userID)
+	return err
 }
 
 const countBranchUsers = `-- name: CountBranchUsers :one
@@ -184,6 +194,29 @@ func (q *Queries) InsertAudit(ctx context.Context, arg InsertAuditParams) error 
 	return err
 }
 
+const installationClaimed = `-- name: InstallationClaimed :one
+SELECT EXISTS (SELECT 1 FROM frotacerta_v2.installation_owner)
+`
+
+func (q *Queries) InstallationClaimed(ctx context.Context) (bool, error) {
+	row := q.db.QueryRow(ctx, installationClaimed)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const installationEmpty = `-- name: InstallationEmpty :one
+SELECT NOT EXISTS (SELECT 1 FROM frotacerta_v2.users)
+   AND NOT EXISTS (SELECT 1 FROM frotacerta_v2.companies)
+`
+
+func (q *Queries) InstallationEmpty(ctx context.Context) (pgtype.Bool, error) {
+	row := q.db.QueryRow(ctx, installationEmpty)
+	var column_1 pgtype.Bool
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const listBranches = `-- name: ListBranches :many
 SELECT id, company_id, name, active FROM frotacerta_v2.branches WHERE company_id = $1 AND ($4::uuid IS NULL OR id = $4) ORDER BY name,id LIMIT $2 OFFSET $3
 `
@@ -279,6 +312,15 @@ func (q *Queries) LockCompany(ctx context.Context, id uuid.UUID) (uuid.UUID, err
 	var id_2 uuid.UUID
 	err := row.Scan(&id_2)
 	return id_2, err
+}
+
+const lockInstallation = `-- name: LockInstallation :exec
+SELECT pg_advisory_xact_lock(128711, 5)
+`
+
+func (q *Queries) LockInstallation(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, lockInstallation)
+	return err
 }
 
 const revokeSession = `-- name: RevokeSession :exec

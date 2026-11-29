@@ -40,3 +40,13 @@ UPDATE frotacerta_v2.sessions SET revoked = true WHERE id = $1;
 UPDATE frotacerta_v2.sessions SET revoked = true WHERE user_id = $1;
 -- name: InsertAudit :exec
 INSERT INTO frotacerta_v2.identity_audit (id,company_id,actor_id,action,entity_id,changes) VALUES ($1,$2,$3,$4,$5,$6);
+
+-- name: LockInstallation :exec
+SELECT pg_advisory_xact_lock(128711, 5);
+-- name: InstallationClaimed :one
+SELECT EXISTS (SELECT 1 FROM frotacerta_v2.installation_owner);
+-- name: InstallationEmpty :one
+SELECT NOT EXISTS (SELECT 1 FROM frotacerta_v2.users)
+   AND NOT EXISTS (SELECT 1 FROM frotacerta_v2.companies);
+-- name: ClaimInstallation :exec
+INSERT INTO frotacerta_v2.installation_owner (user_id) VALUES ($1);

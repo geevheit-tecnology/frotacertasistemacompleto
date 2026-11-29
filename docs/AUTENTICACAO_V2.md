@@ -96,3 +96,9 @@ O teste de identidade exige host local e URL de origem com nome terminado em `_t
 Cobertura inclui perfis, isolamento de empresas e filiais, FK composta, injeção de tenant rejeitada, auditoria sem segredos, rotação concorrente com um único vencedor, logout, conta inativa/reativada, mudança de perfil/senha, sessão expirada, algoritmo/assinatura/issuer/audience/expiração JWT e limites HTTP.
 
 Referências: [validação golang-jwt](https://golang-jwt.github.io/jwt/usage/parse/) e [bcrypt](https://pkg.go.dev/golang.org/x/crypto/bcrypt).
+
+## Primeiro acesso pelo painel
+
+Em uma instalação vazia, configure `INSTALLATION_SETUP_CODE` na API com um segredo aleatório de pelo menos 32 caracteres. A página `/setup` recebe esse código, a empresa, a filial inicial e os dados do primeiro usuário. A senha é escolhida no formulário. O código deve permanecer no arquivo de ambiente local e no gerenciador de segredos da hospedagem.
+
+O banco registra o administrador inicial em `installation_owner` na mesma transação que cria a empresa, a filial e o usuário. Depois da primeira conclusão, o formulário fecha e a API bloqueia tanto a criação quanto a promoção de outros usuários para `DIRETORIA`. O comando `bootstrap` também fecha após a configuração pela tela. A migration `00005_installation_owner.sql` cria o registro do primeiro administrador. A migration `00006_guard_installation_admin.sql` reforça o bloqueio de novas promoções no PostgreSQL.

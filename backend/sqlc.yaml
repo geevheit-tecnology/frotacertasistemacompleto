@@ -57,3 +57,75 @@ sql:
             go_type:
               import: time
               type: Time
+  - engine: postgresql
+    queries: db/queries/documentos
+    schema: db/migrations
+    gen:
+      go:
+        package: documentdb
+        out: internal/documentos/dbgen
+        sql_package: pgx/v5
+        emit_interface: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: uuid
+            nullable: true
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+              pointer: true
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+  - engine: postgresql
+    queries: db/queries/manutencao
+    schema: db/migrations
+    gen:
+      go:
+        package: maintenancedb
+        out: internal/manutencao/dbgen
+        sql_package: pgx/v5
+        emit_interface: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: uuid
+            nullable: true
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+              pointer: true
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+  - engine: postgresql
+    queries: db/queries/garantias
+    schema: db/migrations
+    gen:
+      go:
+        package: warrantydb
+        out: internal/garantias/dbgen
+        sql_package: pgx/v5
+        emit_interface: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: uuid
+            nullable: true
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+              pointer: true
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time

@@ -13,11 +13,15 @@ type Repository struct {
 }
 
 func Open(ctx context.Context, connection string) (*Repository, error) {
+	return OpenWithLimit(ctx, connection, 10)
+}
+
+func OpenWithLimit(ctx context.Context, connection string, maxConns int32) (*Repository, error) {
 	config, err := pgxpool.ParseConfig(connection)
 	if err != nil {
 		return nil, err
 	}
-	config.MaxConns = 10
+	config.MaxConns = maxConns
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
 		return nil, err
@@ -30,7 +34,7 @@ func (r *Repository) Ready(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if version < 4 {
+	if version < 9 {
 		return fmt.Errorf("migrations pendentes")
 	}
 	return nil

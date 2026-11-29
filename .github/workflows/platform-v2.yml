@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: backend/go.sum
       - run: go mod download
       - run: go tool sqlc generate
-      - run: git diff --exit-code -- internal/platform/dbgen internal/identity/dbgen internal/veiculos/dbgen
+      - run: git diff --exit-code -- internal/platform/dbgen internal/identity/dbgen internal/veiculos/dbgen internal/documentos/dbgen internal/manutencao/dbgen internal/garantias/dbgen
       - run: test -z "$(gofmt -l cmd internal db/migrations/embed.go)"
       - run: go vet ./...
       - run: go test -race ./...

@@ -2,7 +2,7 @@
 
 Plataforma de gestão de frota com API Go, PostgreSQL, painel Next.js e aplicativo Flutter.
 
-A API atual oferece login, renovação e revogação de sessões, usuários, perfis, filiais e auditoria das alterações administrativas. O painel web exibe a disponibilidade dos serviços e o Flutter contém a tela inicial do aplicativo. O cadastro, o ciclo de vida e a linha do tempo de veículos estão disponíveis pela API. Consulte o [guia de veículos](docs/VEICULOS.md).
+A API atual oferece login, renovação e revogação de sessões, usuários, perfis, filiais e auditoria das alterações administrativas. O painel web exibe a disponibilidade dos serviços e o Flutter contém a tela inicial do aplicativo. O cadastro, o ciclo de vida e a linha do tempo de veículos estão disponíveis pela API. Consulte os guias de [veículos](docs/VEICULOS.md) e [documentos e vencimentos](docs/DOCUMENTOS_VEICULOS.md) e [manutenção](docs/MANUTENCAO.md).
 
 ## Executar localmente
 

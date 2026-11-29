@@ -7,6 +7,8 @@ package vehicledb
 import (
 	"context"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type Querier interface {
@@ -22,6 +24,7 @@ type Querier interface {
 	LockVehicle(ctx context.Context, arg LockVehicleParams) (FrotacertaV2Vehicle, error)
 	SaveFipeQuote(ctx context.Context, arg SaveFipeQuoteParams) error
 	UpdateVehicle(ctx context.Context, arg UpdateVehicleParams) (FrotacertaV2Vehicle, error)
+	VehicleLifecycleStatus(ctx context.Context, id uuid.UUID) (string, error)
 }
 
 var _ Querier = (*Queries)(nil)

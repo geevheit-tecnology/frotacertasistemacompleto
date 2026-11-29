@@ -44,6 +44,60 @@ type FrotacertaV2IdentityAudit struct {
 	CreatedAt time.Time
 }
 
+type FrotacertaV2InstallationOwner struct {
+	Singleton bool
+	UserID    uuid.UUID
+	CreatedAt time.Time
+}
+
+type FrotacertaV2MaintenanceAudit struct {
+	ID        uuid.UUID
+	VehicleID uuid.UUID
+	ActorID   *uuid.UUID
+	EntityID  uuid.UUID
+	Action    string
+	Changes   []byte
+	CreatedAt time.Time
+}
+
+type FrotacertaV2MaintenanceOdometer struct {
+	VehicleID uuid.UUID
+	Km        int32
+}
+
+type FrotacertaV2MaintenanceOrder struct {
+	ID          uuid.UUID
+	VehicleID   uuid.UUID
+	PlanID      *uuid.UUID
+	Description string
+	Status      string
+	DueReason   string
+	OpenedAt    time.Time
+	ClosedAt    pgtype.Timestamptz
+	ClosedKm    pgtype.Int4
+}
+
+type FrotacertaV2MaintenanceOrderItem struct {
+	ID            uuid.UUID
+	OrderID       uuid.UUID
+	Kind          string
+	Description   string
+	Quantity      int32
+	UnitCostCents int64
+	CreatedAt     time.Time
+}
+
+type FrotacertaV2MaintenancePlan struct {
+	ID           uuid.UUID
+	VehicleID    uuid.UUID
+	Name         string
+	IntervalKm   int32
+	IntervalDays int32
+	BaselineKm   int32
+	BaselineOn   pgtype.Date
+	Active       bool
+}
+
 type FrotacertaV2Profile struct {
 	Code string
 	Name string
@@ -95,6 +149,35 @@ type FrotacertaV2Vehicle struct {
 	FipeYearID   string
 }
 
+type FrotacertaV2VehicleDocument struct {
+	ID             uuid.UUID
+	VehicleID      uuid.UUID
+	Kind           string
+	ExpiresOn      pgtype.Date
+	AttachmentType string
+	AttachmentSize int32
+	Attachment     []byte
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+}
+
+type FrotacertaV2VehicleDocumentAlert struct {
+	DocumentID    uuid.UUID
+	ExpiresOn     pgtype.Date
+	ThresholdDays int32
+	CreatedAt     time.Time
+}
+
+type FrotacertaV2VehicleDocumentAudit struct {
+	ID         uuid.UUID
+	DocumentID uuid.UUID
+	ActorID    uuid.UUID
+	Action     string
+	BeforeData []byte
+	AfterData  []byte
+	CreatedAt  time.Time
+}
+
 type FrotacertaV2VehicleTimeline struct {
 	ID         uuid.UUID
 	VehicleID  uuid.UUID
@@ -105,4 +188,50 @@ type FrotacertaV2VehicleTimeline struct {
 	AfterData  []byte
 	Reason     string
 	CreatedAt  time.Time
+}
+
+type FrotacertaV2Warranty struct {
+	ID              uuid.UUID
+	VehicleID       uuid.UUID
+	OrderID         uuid.UUID
+	ItemID          uuid.UUID
+	ItemKind        string
+	ItemDescription string
+	Supplier        string
+	Invoice         string
+	StartsOn        pgtype.Date
+	StartsKm        int32
+	ExpiresOn       pgtype.Date
+	ExpiresKm       pgtype.Int4
+}
+
+type FrotacertaV2WarrantyAudit struct {
+	ID        uuid.UUID
+	VehicleID uuid.UUID
+	ActorID   uuid.UUID
+	EntityID  uuid.UUID
+	Action    string
+	Changes   []byte
+	CreatedAt time.Time
+}
+
+type FrotacertaV2WarrantyClaim struct {
+	ID         uuid.UUID
+	WarrantyID uuid.UUID
+	FailureID  uuid.UUID
+	Status     string
+	Notes      string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+type FrotacertaV2WarrantyFailure struct {
+	ID          uuid.UUID
+	WarrantyID  uuid.UUID
+	RequestID   uuid.UUID
+	OccurredOn  pgtype.Date
+	OdometerKm  int32
+	Description string
+	Covered     bool
+	ClaimID     *uuid.UUID
 }

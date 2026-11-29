@@ -364,3 +364,14 @@ func (q *Queries) UpdateVehicle(ctx context.Context, arg UpdateVehicleParams) (F
 	)
 	return i, err
 }
+
+const vehicleLifecycleStatus = `-- name: VehicleLifecycleStatus :one
+SELECT status FROM frotacerta_v2.vehicles WHERE id = $1
+`
+
+func (q *Queries) VehicleLifecycleStatus(ctx context.Context, id uuid.UUID) (string, error) {
+	row := q.db.QueryRow(ctx, vehicleLifecycleStatus, id)
+	var status string
+	err := row.Scan(&status)
+	return status, err
+}

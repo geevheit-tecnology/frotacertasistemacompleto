@@ -2,7 +2,7 @@
 
 ## Escopo
 
-A plataforma usa Go, Next.js e Flutter. A API inclui autenticação, perfis, filiais e [veículos](VEICULOS.md).
+A plataforma usa Go, Next.js e Flutter. A API inclui autenticação, perfis, filiais, [veículos](VEICULOS.md) e [documentos e vencimentos](DOCUMENTOS_VEICULOS.md) e [manutenção](MANUTENCAO.md).
 
 ## Estrutura
 
@@ -114,7 +114,7 @@ CI da nova plataforma: `.github/workflows/platform-v2.yml`, com PostgreSQL desca
 
 ## Próximo passo
 
-Documentos e alertas de vencimento, conforme o Prompt 4 em `agents.md`.
+Garantias de peças e serviços, conforme o Prompt 6 em `agents.md`.
 
 ## Evidências locais — 2026-11-07
 
@@ -136,3 +136,11 @@ Os primeiros testes Flutter falharam porque o rodapé não era construído antes
 - [Instalação e scripts Next.js](https://nextjs.org/docs/app/getting-started/installation).
 - [sqlc com PostgreSQL](https://docs.sqlc.dev/en/latest/tutorials/getting-started-postgresql.html).
 - [Migrations SQL com goose](https://pressly.github.io/goose/blog/2022/overview-sql-file/).
+
+## Publicação no Vercel
+
+A API usa o projeto `frotacerta-api` com raiz em `backend`. O adaptador Go em `backend/api/index.go` reutiliza o roteador da API e preserva as rotas do OpenAPI. Configure `DATABASE_URL` e `JWT_SECRET` como variáveis sensíveis nesse projeto. Para o Supabase, use uma conta própria da aplicação, com acesso às tabelas necessárias, via Session pooler. Execute as migrations separadamente com a credencial de administração.
+
+O painel usa o projeto `frotacerta` com raiz em `web`. Configure `API_BASE_URL` no ambiente do painel com a URL pública da API. A rota `/api/status` consulta a API no servidor.
+
+A função Go responde sob demanda. Os workers River da FIPE, de vencimentos e de manutenção precisam de um processo Go contínuo com acesso à fila PostgreSQL. Habilite `FIPE_SYNC_ENABLED`, `DOCUMENT_ALERTS_ENABLED` e `MAINTENANCE_SYNC_ENABLED` conforme os jobs a executar.

@@ -274,6 +274,15 @@ func (s *Service) SaveUser(ctx context.Context, p Principal, id uuid.UUID, in Us
 		} else {
 			id = uuid.New()
 		}
+		if in.Role == "DIRETORIA" && (create || before.Role != "DIRETORIA") {
+			claimed, err := r.q.InstallationClaimed(ctx)
+			if err != nil {
+				return err
+			}
+			if claimed {
+				return ErrAdditionalAdmin
+			}
+		}
 		if !create && before.ID == actor.ID && (!*in.Active || in.Role != before.Role || !sameBranch(in.BranchID, before.BranchID)) {
 			return ErrConflict
 		}
@@ -367,6 +376,18 @@ func (s *Service) SaveBranch(ctx context.Context, p Principal, id uuid.UUID, in 
 	return out, e
 }
 func (s *Service) Bootstrap(ctx context.Context, company, branch, name, email, password string) (User, error) {
+	return s.bootstrap(ctx, company, branch, name, email, password, false)
+}
+
+func (s *Service) ClaimInstallation(ctx context.Context, in SetupInput) (User, error) {
+	return s.bootstrap(ctx, in.Company, in.Branch, in.Name, in.Email, in.Password, true)
+}
+
+func (s *Service) InstallationAvailable(ctx context.Context) (bool, error) {
+	return s.repo.installationEmpty(ctx)
+}
+
+func (s *Service) bootstrap(ctx context.Context, company, branch, name, email, password string, claim bool) (User, error) {
 	company = strings.TrimSpace(company)
 	branch = strings.TrimSpace(branch)
 	name = strings.TrimSpace(name)
@@ -380,6 +401,25 @@ func (s *Service) Bootstrap(ctx context.Context, company, branch, name, email, p
 	}
 	var out User
 	e = s.repo.transaction(ctx, func(r *Repository) error {
+		if err := r.q.LockInstallation(ctx); err != nil {
+			return err
+		}
+		claimed, err := r.q.InstallationClaimed(ctx)
+		if err != nil {
+			return err
+		}
+		if claimed {
+			return ErrSetupClosed
+		}
+		if claim {
+			empty, err := r.installationEmpty(ctx)
+			if err != nil {
+				return err
+			}
+			if !empty {
+				return ErrSetupClosed
+			}
+		}
 		cid := uuid.New()
 		if e := r.createCompany(ctx, cid, company); e != nil {
 			return e
@@ -394,6 +434,11 @@ func (s *Service) Bootstrap(ctx context.Context, company, branch, name, email, p
 		}
 		if e := r.audit(ctx, u.User, "company.bootstrap", cid, nil, map[string]any{"company": company, "branch": b, "user": u.User}); e != nil {
 			return e
+		}
+		if claim {
+			if err := r.q.ClaimInstallation(ctx, u.ID); err != nil {
+				return err
+			}
 		}
 		out = u.User
 		return nil

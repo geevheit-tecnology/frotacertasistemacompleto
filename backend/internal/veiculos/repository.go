@@ -110,3 +110,7 @@ func databaseError(err error) error {
 	}
 	return err
 }
+
+func (r *Repository) lifecycleStatus(ctx context.Context, id uuid.UUID) (string, error) {
+	return r.q.VehicleLifecycleStatus(ctx, id)
+}

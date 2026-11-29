@@ -147,3 +147,8 @@ func (r *Repository) revoke(ctx context.Context, id uuid.UUID) error {
 func (r *Repository) revokeUser(ctx context.Context, id uuid.UUID) error {
 	return r.q.RevokeUserSessions(ctx, id)
 }
+
+func (r *Repository) installationEmpty(ctx context.Context) (bool, error) {
+	empty, err := r.q.InstallationEmpty(ctx)
+	return empty.Valid && empty.Bool, err
+}

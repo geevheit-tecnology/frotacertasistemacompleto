@@ -10,13 +10,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/frotacerta/frotacerta/backend/internal/identity"
-	"github.com/frotacerta/frotacerta/backend/internal/integracoes/parallelum"
+	"github.com/frotacerta/frotacerta/backend/internal/app"
 	"github.com/frotacerta/frotacerta/backend/internal/platform/config"
 	"github.com/frotacerta/frotacerta/backend/internal/platform/database"
-	"github.com/frotacerta/frotacerta/backend/internal/platform/httpapi"
 	"github.com/frotacerta/frotacerta/backend/internal/platform/jobs"
-	"github.com/frotacerta/frotacerta/backend/internal/veiculos"
 )
 
 func main() {
@@ -38,15 +35,22 @@ func run() error {
 		return errors.New("configuração PostgreSQL inválida")
 	}
 	defer db.Close()
-	identityService, err := identity.NewService(identity.NewRepository(db.Pool()), c.JWTSecret)
+	router, services, err := app.HTTP(log, db, c.JWTSecret, os.Getenv("FIPE_TOKEN"))
 	if err != nil {
-		return errors.New("configuração de autenticação inválida")
+		return err
 	}
-	identityHandler := identity.NewHandler(identityService)
-	vehicleService := veiculos.NewService(veiculos.NewRepository(db.Pool()), identityService, parallelum.New(os.Getenv("FIPE_TOKEN")))
-	vehicleHandler := veiculos.NewHandler(vehicleService, identityHandler.Authenticate)
+	var refreshFipe, refreshDocuments, refreshMaintenance func(context.Context, time.Time) error
 	if os.Getenv("FIPE_SYNC_ENABLED") == "true" {
-		worker, err := jobs.NewFipeWorker(db.Pool(), log, vehicleService.RefreshFipe)
+		refreshFipe = services.Vehicles.RefreshFipe
+	}
+	if os.Getenv("DOCUMENT_ALERTS_ENABLED") == "true" {
+		refreshDocuments = services.Documents.RefreshAlerts
+	}
+	if os.Getenv("MAINTENANCE_SYNC_ENABLED") == "true" {
+		refreshMaintenance = services.Maintenance.RefreshPreventive
+	}
+	if refreshFipe != nil || refreshDocuments != nil || refreshMaintenance != nil {
+		worker, err := jobs.NewWorker(db.Pool(), log, refreshFipe, refreshDocuments, refreshMaintenance)
 		if err != nil {
 			return err
 		}
@@ -57,11 +61,11 @@ func run() error {
 			stopCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			if err := worker.StopAndCancel(stopCtx); err != nil {
-				log.Warn("fipe_worker_stop_failed")
+				log.Warn("river_worker_stop_failed")
 			}
 		}()
 	}
-	server := &http.Server{Addr: c.HTTPAddr, Handler: httpapi.New(log, db, identityHandler.Register, vehicleHandler.Register), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
+	server := &http.Server{Addr: c.HTTPAddr, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	done := make(chan error, 1)
 	go func() { log.Info("server_started", "address", c.HTTPAddr); done <- server.ListenAndServe() }()
 	select {

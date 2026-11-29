@@ -36,3 +36,6 @@ WHERE v.id = $1 AND v.company_id = $2
   AND (sqlc.narg(scope_branch)::uuid IS NULL OR (v.branch_id = sqlc.narg(scope_branch) AND e.branch_id = sqlc.narg(scope_branch)))
 ORDER BY e.created_at DESC, e.id DESC
 LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
+
+-- name: VehicleLifecycleStatus :one
+SELECT status FROM frotacerta_v2.vehicles WHERE id = $1;

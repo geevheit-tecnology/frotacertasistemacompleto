@@ -8,10 +8,12 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Querier interface {
 	BranchByID(ctx context.Context, arg BranchByIDParams) (FrotacertaV2Branch, error)
+	ClaimInstallation(ctx context.Context, userID uuid.UUID) error
 	CountBranchUsers(ctx context.Context, branchID *uuid.UUID) (int64, error)
 	CountDirectors(ctx context.Context, companyID uuid.UUID) (int64, error)
 	CreateBranch(ctx context.Context, arg CreateBranchParams) (FrotacertaV2Branch, error)
@@ -19,9 +21,12 @@ type Querier interface {
 	CreateSession(ctx context.Context, arg CreateSessionParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (FrotacertaV2User, error)
 	InsertAudit(ctx context.Context, arg InsertAuditParams) error
+	InstallationClaimed(ctx context.Context) (bool, error)
+	InstallationEmpty(ctx context.Context) (pgtype.Bool, error)
 	ListBranches(ctx context.Context, arg ListBranchesParams) ([]FrotacertaV2Branch, error)
 	ListUsers(ctx context.Context, arg ListUsersParams) ([]FrotacertaV2User, error)
 	LockCompany(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
+	LockInstallation(ctx context.Context) error
 	RevokeSession(ctx context.Context, id uuid.UUID) error
 	RevokeUserSessions(ctx context.Context, userID uuid.UUID) error
 	RotateSession(ctx context.Context, arg RotateSessionParams) error
